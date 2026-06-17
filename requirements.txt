@@ -1,0 +1,10 @@
+apache-airflow==2.9.3
+duckdb>=1.0.0
+pandas>=2.2.0
+pyspark>=3.5.0
+python-dotenv>=1.0.0
+pyarrow>=17.0.0
+psycopg2-binary>=2.9.0
+kafka-python>=2.0.2
+streamlit>=1.35.0
+plotly>=5.20.0
