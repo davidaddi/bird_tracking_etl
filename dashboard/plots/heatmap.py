@@ -37,7 +37,7 @@ def plot_heatmap(rpt, top_n=15):
         heatmap_data,
         text_auto=True,
         aspect="auto",
-        title=f"Observations par espèce et par mois (top {top_n})",
+        title=f"Observations par espèce et par mois",
         labels={"x": "Mois", "y": "Espèce", "color": "Obs"},
         color_continuous_scale="Blues",
     )

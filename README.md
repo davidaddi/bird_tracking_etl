@@ -1,4 +1,4 @@
-# Birds Tracking — Pipeline ETL & Streaming
+# Birds Tracking Pipeline
 
 Pipeline batch + streaming pour le suivi de la migration des oiseaux à partir du dataset GBIF (12 M lignes, ~6 GB).
 
@@ -21,54 +21,27 @@ Pipeline batch + streaming pour le suivi de la migration des oiseaux à partir d
 ---
 
 ## Architecture
-
-```
-GBIF CSV (6 GB)
-      │
-      ▼  PySpark — fenêtres 30 jours
-┌─────────────────────┐
-│  staging_occurrences│  données brutes VARCHAR
-└──────────┬──────────┘
-           │  cast · dédup · filtres
-           ▼
-┌─────────────────────┐
-│  occurrences        │  données nettoyées, typées
-└──────────┬──────────┘
-           │  GROUP BY species / year / month / region
-           ▼
-┌─────────────────────┐
-│  rpt_migration_     │  centroïdes lat/lon
-│  monthly            │  Europe (lat > 36°) / Afrique
-└─────────────────────┘
-           │
-           ▼
-  Streamlit :8501
-
-Streaming (Kafka) : CSV replay → Kafka topic → Consumer SQL → même DuckDB
-```
+<img src='Projet_ETL.jpg'/>
 
 ---
 
-## Démarrage rapide
+## Démarrage
 
 ```bash
 # 1. Installer les dépendances
 uv sync
 
-# 2. Démarrer l'infra (Kafka, Airflow, PostgreSQL)
+# 2. Démarrer l'infra
 docker compose up -d
 
-# 3. Pipeline batch  (PySpark → DuckDB)
+# 3. Pipeline batch
 uv run python run_pipeline.py --mode batch
 
-# 4. Streaming       (Kafka CSV replay → DuckDB, 1 msg/10 s)
+# 4. Streaming (Kafka CSV → DuckDB, 1 msg/10 s)
 uv run python run_pipeline.py --mode streaming
 
-# 5. Dashboard       (http://localhost:8501)
+# 5. Dashboard
 uv run python run_pipeline.py --mode dashboard
-
-# Tout en une fois
-uv run python run_pipeline.py --mode full
 ```
 
 ### Options utiles
@@ -77,24 +50,9 @@ uv run python run_pipeline.py --mode full
 |---|---|---|
 | `--mode` | `batch` | `batch` · `streaming` · `dashboard` · `full` |
 | `--csv-delay` | `10.0` | Secondes entre chaque message Kafka |
-| `--no-report` | — | Ne pas afficher le résumé DuckDB |
 
 ---
 
-## Dashboard
-
-| Visualisation | Détail |
-|---|---|
-| KPI cards | Observations · espèces · staging · rapport (auto-refresh 10 s) |
-| Bar chart | Top 15 espèces par nombre d'observations |
-| Line chart | Évolution mensuelle |
-| Heatmap | Espèce × Mois (top 15) |
-| Histogram | Distribution des effectifs |
-| Carte mapbox | Observations géolocalisées (échantillon 1 000) |
-| Flow map | Flux de migration mensuel — top 5 espèces |
-| Data table | Rapport mensuel complet |
-
----
 
 ## Structure
 
@@ -128,6 +86,6 @@ birds_tracking/
 
 | Service | URL | Accès |
 |---|---|---|
-| Dashboard | http://localhost:8501 | — |
+| Dashboard | http://localhost:8501 |  |
 | Airflow | http://localhost:8080 | admin / admin |
-| Kafka UI | http://localhost:9090 | — |
+| Kafka UI | http://localhost:9090 | |

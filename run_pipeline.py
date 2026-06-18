@@ -46,7 +46,7 @@ def wait_for_kafka(timeout: int = 60) -> None:
     deadline = time.time() + timeout
     while time.time() < deadline:
         try:
-            with socket.create_connection(("localhost", 9092), timeout=2):
+            with socket.create_connection(("localhost", 29092), timeout=2):
                 print("  Kafka reachable on localhost:9092")
                 return
         except OSError:

@@ -9,7 +9,7 @@ def plot_species_counts(obs):
         x="count",
         y="species",
         orientation="h",
-        title="Observations par espèce (top 3)",
+        title="Observations par espèce",
         labels={"count": "Nombre d'observations", "species": ""},
         color="count",
         color_continuous_scale="blues",

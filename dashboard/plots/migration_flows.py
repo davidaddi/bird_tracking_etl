@@ -3,7 +3,6 @@ import plotly.express as px
 
 
 def plot_migration_flows(rpt, top_n=5):
-    """Flux de migration mensuel basé sur les centroïdes du rapport agrégé."""
     if rpt.empty:
         return None
 
@@ -58,7 +57,7 @@ def plot_migration_flows(rpt, top_n=5):
             center=dict(lat=df["avg_latitude"].mean(), lon=df["avg_longitude"].mean()),
             zoom=3,
         ),
-        title=f"Flux de migration mensuel — top {top_n} espèces",
+        title=f"Flux de migration mensuel",
         height=550,
         margin={"r": 0, "t": 40, "l": 0, "b": 0},
         legend=dict(

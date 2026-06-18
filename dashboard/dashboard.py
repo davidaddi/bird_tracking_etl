@@ -35,7 +35,6 @@ from dashboard.plots import (
 st.set_page_config(page_title="Suivi de la migration des oiseaux", page_icon="🕊️", layout="wide")
 
 st.title("Suivi de la migration des oiseaux")
-st.caption(f"Source: DuckDB · {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
 
 
 @st.cache_data(ttl=10)
@@ -100,14 +99,12 @@ def load_kpi():
 @st.fragment(run_every=10)
 def show_kpis():
     kpi = load_kpi()
-    col1, col2, col3, col4 = st.columns(4)
+    col1, col2, col3 = st.columns(3)
     with col1:
         st.metric("Observations", f"{kpi['total_obs']:,}")
     with col2:
         st.metric("Espèces", kpi["total_species"])
     with col3:
-        st.metric("Lignes staging", f"{kpi['total_staging']:,}")
-    with col4:
         st.metric("Rapport mensuel", f"{kpi['report_rows']} lignes")
 
 show_kpis()

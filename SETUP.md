@@ -1,73 +1,41 @@
 # Setup
 
-## Prérequis
 
-- Python 3.12+
-- [uv](https://docs.astral.sh/uv/) — gestionnaire de packages
-- Docker Desktop (pour Kafka, Airflow, PostgreSQL)
-- Java 11+ (requis par PySpark)
-- Dataset GBIF : `data/raw/bird_migration.csv`
-
----
-
-## 1. Installation
+## Installation en une commande
 
 ```bash
-uv sync
+cd birds_tracking
+python setup.py
 ```
 
-Crée l'environnement virtuel et installe toutes les dépendances.
+Le script fait tout dans l'ordre :
+
+1. Vérifie les prérequis (uv, docker, java)
+2. Crée les répertoires `data/raw`, `data/processed`, `data/fake`
+3. Génère `.env` avec les valeurs par défaut
+4. Lance `uv sync` — installe les dépendances Python
+5. Lance `docker compose up -d --build` — démarre Kafka, Airflow, PostgreSQL
+6. Initialise Airflow (db init + utilisateur admin/admin)
+7. Génère 50 000 lignes synthétiques si le CSV GBIF est absent
 
 ---
 
-## 2. Infrastructure Docker
+## Lancer le pipeline
 
 ```bash
-docker compose up -d
-docker compose ps
-```
-
-Services attendus : `postgres`, `airflow-webserver`, `airflow-scheduler`, `zookeeper`, `kafka`, `kafka-ui`.
-
----
-
-## 3. Première exécution
-
-### Batch (PySpark → DuckDB)
-
-Traite le CSV par fenêtres de 30 jours. Le watermark reprend là où il s'est arrêté à chaque relance.
-
-```bash
+# Batch (traitement PySpark par fenetre de 30 jours)
 uv run python run_pipeline.py --mode batch
-```
 
-Résultat attendu :
-```
-occurrences=XXXXX, report=XXXXX
-  staging_occurrences : ...
-  occurrences         : ...
-  rpt_migration_monthly: ...
-```
+# Streaming
+uv run python run_pipeline.py --mode streaming
 
-### Streaming (Kafka CSV replay → DuckDB)
-
-Démarre le consumer en arrière-plan puis rejoue le CSV dans Kafka (1 message toutes les 10 s).
-
-```bash
-uv run python run_pipeline.py --mode streaming --csv-delay 10
-```
-
-
-### Dashboard Streamlit
-
-```bash
+# Dashboard (streaming + dashboard lancé)
 uv run python run_pipeline.py --mode dashboard
-# → http://localhost:8501
 ```
 
 ---
 
-## 5. Vérifications
+## Vérifier l'état des tables
 
 ```bash
 uv run python -c "
@@ -81,23 +49,16 @@ con.close()
 "
 ```
 
-Vérifier Kafka :
-
-```bash
-docker compose exec kafka kafka-topics --list --bootstrap-server localhost:9092
-# → bird-observations
-```
-
 ---
 
-## 6. Réinitialiser la base
+## Réinitialiser la base
 
 ```bash
 rm -f data/processed/birds.duckdb
 uv run python run_pipeline.py --mode batch
 ```
 
-(supprimer le fichier duckdb repart de zéro)
+Le watermark batch est stocké dans DuckDB — supprimer le fichier repart de zéro.
 
 ---
 
@@ -106,5 +67,5 @@ uv run python run_pipeline.py --mode batch
 | Service | URL | Accès |
 |---|---|---|
 | Dashboard | http://localhost:8501 | — |
-| Airflow | http://localhost:8080 | admin / admin |
+| Airflow | http://localhost:8080 | admin ; admin |
 | Kafka UI | http://localhost:9090 | — |
